@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>FretMaster — Entrenador Visual de Mástil</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --primary-border: #BFDBFE;
+      --text: #0F172A;
+      --text-muted: #475569;
+      --text-light: #64748B;
+      --success: #059669;
+      --success-soft: #ECFDF5;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --amber: #D97706;
+      --amber-soft: #FFFBEB;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input[type="text"], input[type="number"] {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-light);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-soft {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-soft:hover {
+      background: #DBEAFE;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-lg {
+      min-height: 50px;
+      padding: 12px 24px;
+      font-size: 15.5px;
+      border-radius: 12px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Cards & Sections */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    /* Mode Grid */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 13px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mode-card:hover {
+      border-color: #93C5FD;
+      background: #F8FAFC;
+    }
+
+    .mode-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .mode-name {
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .mode-card.active .mode-name {
+      color: var(--primary);
+    }
+
+    .mode-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Option Pills */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      min-height: 40px;
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Custom Lab */
+    .custom-section {
+      border: 1.5px solid var(--primary-border);
+      background: linear-gradient(180deg, #F8FBFF 0%, #FFFFFF 100%);
+    }
+
+    .custom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .control-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+
+    .control-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .control-val {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .check-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .string-toggles, .note-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .toggle-chip {
+      min-width: 44px;
+      min-height: 38px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .toggle-chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Saved Profiles */
+    .save-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .text-input {
+      flex: 1;
+      min-width: 200px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--primary);
+    }
+
+    .saved-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+    }
+
+    .saved-item {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 11px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saved-item-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+
+    .saved-item-meta {
+      font-size: 11.5px;
+      color: var(--text-light);
+    }
+
+    .saved-item-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-xs {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    /* Practice HUD */
+    .hud-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .hud-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      text-align: center;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-light);
+    }
+
+    .hud-value {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .target-banner {
+      background: var(--surface);
+      border: 2px solid var(--primary-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+    }
+
+    .target-note-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .target-note-circle {
+      width: 74px;
+      height: 74px;
+      border-radius: 18px;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .target-instruction {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    .target-string-req {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .feedback-pill {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+    }
+
+    .feedback-pill.ok {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .feedback-pill.err {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Timer Progress */
+    .timer-track {
+      width: 100%;
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--primary);
+      transition: width 0.08s linear, background-color 0.2s ease;
+    }
+
+    /* Fretboard Wrapper & Acoustic Scale */
+    .fretboard-shell {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .fretboard-scroll {
+      overflow-x: auto;
+      padding-bottom: 6px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .fretboard-board {
+      position: relative;
+      display: flex;
+      min-width: 980px;
+      background: linear-gradient(180deg, #3E2723 0%, #4E342E 50%, #3E2723 100%);
+      border-radius: 12px;
+      border: 2px solid #271815;
+      overflow: hidden;
+    }
+
+    /* Open String Column (Fret 0) */
+    .open-col {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      width: 64px;
+      min-width: 64px;
+      background: #F1F5F9;
+      border-right: 5px solid #E2E8F0;
+      box-shadow: 3px 0 8px rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .frets-container {
+      position: relative;
+      display: flex;
+      flex: 1;
+    }
+
+    .fret-col {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-right: 3px solid #CBD5E1;
+      box-sizing: border-box;
+    }
+
+    .fret-col.out-of-range {
+      opacity: 0.32;
+      filter: grayscale(0.7);
+    }
+
+    /* Inlay dots */
+    .inlay-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.3);
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .inlay-single {
+      top: 50%;
+    }
+
+    .inlay-double-top {
+      top: 30%;
+    }
+
+    .inlay-double-bottom {
+      top: 70%;
+    }
+
+    /* String Cell */
+    .fret-cell {
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+    }
+
+    .fret-cell:hover .fret-marker-hover {
+      opacity: 1;
+    }
+
+    .string-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: linear-gradient(180deg, #F8FAFC 0%, #94A3B8 100%);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .open-col .string-line {
+      background: #94A3B8;
+      opacity: 0.35;
+    }
+
+    .string-line.vibrate {
+      animation: stringVibrate 0.32s ease-out;
+    }
+
+    @keyframes stringVibrate {
+      0% { transform: translateY(-50%) scaleY(1); }
+      20% { transform: translateY(calc(-50% - 2.5px)) scaleY(1.4); }
+      40% { transform: translateY(calc(-50% + 2.5px)) scaleY(1.4); }
+      60% { transform: translateY(calc(-50% - 1.5px)); }
+      80% { transform: translateY(calc(-50% + 1.5px)); }
+      100% { transform: translateY(-50%) scaleY(1); }
+    }
+
+    .open-badge {
+      position: relative;
+      z-index: 4;
+      width: 34px;
+      height: 28px;
+      border-radius: 7px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      color: #0F172A;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fret-cell.disabled-string {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .note-dot {
+      position: relative;
+      z-index: 5;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+      transition: transform 0.12s ease;
+    }
+
+    .note-dot.correct {
+      background: #10B981;
+      color: #fff;
+      transform: scale(1.12);
+    }
+
+    .note-dot.wrong {
+      background: #EF4444;
+      color: #fff;
+    }
+
+    .note-dot.hint {
+      background: #F59E0B;
+      color: #fff;
+      animation: pulseHint 0.9s infinite alternate;
+    }
+
+    .note-dot.guide {
+      background: rgba(255, 255, 255, 0.88);
+      color: #1E293B;
+      border: 1px solid #94A3B8;
+      font-size: 10.5px;
+    }
+
+    @keyframes pulseHint {
+      from { transform: scale(0.95); }
+      to { transform: scale(1.14); }
+    }
+
+    /* Fret Numbers Row */
+    .fret-numbers-row {
+      display: flex;
+      min-width: 980px;
+      margin-top: 6px;
+    }
+
+    .fret-num-open {
+      position: sticky;
+      left: 0;
+      width: 64px;
+      min-width: 64px;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-light);
+      background: var(--surface);
+      z-index: 10;
+    }
+
+    .fret-num-cell {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-light);
+    }
+
+    .fret-num-cell.highlight {
+      color: var(--primary);
+      font-weight: 900;
+    }
+
+    /* Countdown Overlay */
+    .countdown-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      border-radius: 16px;
+    }
+
+    .countdown-ring-wrap {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .countdown-svg {
+      position: absolute;
+      inset: 0;
+      transform: rotate(-90deg);
+    }
+
+    .countdown-number {
+      font-size: 46px;
+      font-weight: 900;
+      color: #fff;
+      animation: popCount 0.45s ease;
+    }
+
+    @keyframes popCount {
+      0% { transform: scale(0.55); opacity: 0.3; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .countdown-sub {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #CBD5E1;
+    }
+
+    /* Summary Modal */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .summary-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .summary-stat-val {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .summary-stat-lbl {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: #0F172A;
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    @media (max-width: 640px) {
+      .target-note-circle {
+        width: 62px;
+        height: 62px;
+        font-size: 26px;
+      }
+      .fret-cell {
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <button id="btnTopExit" class="btn btn-soft hidden" type="button" title="Regresar a configuración">
+          ← Salir
+        </button>
+        <div class="brand-icon">🎸</div>
+        <div>
+          <div class="brand-title">FretMaster</div>
+          <div class="brand-sub">Entrenador Visual de Mástil</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnMute" class="btn" type="button">🔊 Sonido: ON</button>
+        <button id="btnDownloadHtml" class="btn btn-soft" type="button">⬇ Guardar Offline (.html)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: SETUP & CONFIGURATION ==================== -->
+    <section id="viewSetup">
+
+      <!-- Step 1: Difficulty & Modes -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">1. Selecciona la Dificultad o Modalidad</div>
+          <button id="btnQuickSaveTop" class="btn btn-soft" type="button">💾 Guardar Configuración</button>
+        </div>
+
+        <div class="modes-grid" id="modesGrid">
+          <button type="button" class="mode-card" data-mode="easy">
+            <div class="mode-name">Fácil <span>15s</span></div>
+            <div class="mode-desc">10 notas · 5 vidas · Trastes 0–5 · Pista visual si tardas.</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="medium">
+            <div class="mode-name">Medio <span>8s</span></div>
+            <div class="mode-desc">15 notas · 4 vidas · Trastes 0–12 · Ritmo constante.</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="hard">
+            <div class="mode-name">Difícil <span>4s</span></div>
+            <div class="mode-desc">20 notas · 3 vidas · Trastes 0–15 · Penalización -1s por error.</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="progressive">
+            <div class="mode-name">Progresivo <span>⚡</span></div>
+            <div class="mode-desc">Empieza en 6.5s y baja hasta 2.2s ampliando trastes según aciertes.</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="free">
+            <div class="mode-name">Libre <span>∞</span></div>
+            <div class="mode-desc">Tiempo infinito y notas infinitas. Practica a tu propio ritmo.</div>
+          </button>
+
+          <button type="button" class="mode-card" data-mode="custom">
+            <div class="mode-name">Personalizado <span>⚙</span></div>
+            <div class="mode-desc">Control total: tiempo por nota o tiempo global, cuerdas, trastes y notas.</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Standard Options (when not in Custom) -->
+      <div class="card" id="standardOptionsCard">
+        <div class="grid-2">
+          <div>
+            <div class="card-title" style="margin-bottom:10px;">2. Alteraciones y Notación</div>
+            <div class="pill-group" id="noteTypeGroup">
+              <button type="button" class="pill" data-notetype="natural">Solo Naturales (C–B)</button>
+              <button type="button" class="pill" data-notetype="sharp">Con Sostenidos (#)</button>
+              <button type="button" class="pill" data-notetype="flat">Con Bemoles (b)</button>
+              <button type="button" class="pill" data-notetype="mixed">Mixto (# y b)</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="card-title" style="margin-bottom:10px;">3. Zona del Mástil y Exigencia</div>
+            <div class="pill-group" id="fretRangeGroup" style="margin-bottom:10px;">
+              <button type="button" class="pill" data-range="0-5">Trastes 0–5</button>
+              <button type="button" class="pill" data-range="0-12">Una Octava (0–12)</button>
+              <button type="button" class="pill" data-range="0-22">Mástil Completo (0–22)</button>
+            </div>
+            <label class="check-row">
+              <input type="checkbox" id="chkRequireStringStd" />
+              Exigir cuerda específica en cada pregunta
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2B: Full Custom Laboratory -->
+      <div class="card custom-section hidden" id="customLabCard">
+        <div class="card-header">
+          <div class="card-title">⚙ Laboratorio Personalizado (Control Total)</div>
+          <span class="badge">Todos los parámetros editables</span>
+        </div>
+
+        <div class="custom-grid">
+          <!-- Timer Mode -->
+          <div class="control-box">
+            <div class="control-label">
+              <span>Modo de Temporizador</span>
+            </div>
+            <div class="pill-group" id="customTimerModeGroup" style="margin-bottom:10px;">
+              <button type="button" class="pill" data-tmode="per_note">Por cada nota</button>
+              <button type="button" class="pill" data-tmode="total_goal">Tiempo total meta</button>
+              <button type="button" class="pill" data-tmode="infinite">Sin límite (∞)</button>
+            </div>
+
+            <div id="perNoteTimeWrap">
+              <div class="control-label">
+                <span>Segundos por nota</span>
+                <span class="control-val tabular-nums" id="lblPerNoteSec">10s</span>
+              </div>
+              <input type="range" id="rngPerNoteSec" min="1" max="60" value="10" />
+            </div>
+
+            <div id="totalGoalTimeWrap" class="hidden">
+              <div class="control-label">
+                <span>Tiempo total para completar la meta</span>
+                <span class="control-val tabular-nums" id="lblTotalSec">30s</span>
+              </div>
+              <input type="range" id="rngTotalSec" min="5" max="600" step="5" value="30" />
+              <div class="pill-group" style="margin-top:6px;">
+                <button type="button" class="btn btn-xs quick-total-sec" data-sec="30">30s</button>
+                <button type="button" class="btn btn-xs quick-total-sec" data-sec="45">45s</button>
+                <button type="button" class="btn btn-xs quick-total-sec" data-sec="60">1 min</button>
+                <button type="button" class="btn btn-xs quick-total-sec" data-sec="120">2 min</button>
+                <button type="button" class="btn btn-xs quick-total-sec" data-sec="180">3 min</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Goal & Lives -->
+          <div class="control-box">
+            <div class="control-label">
+              <span>Meta de Notas a Encontrar</span>
+              <span class="control-val tabular-nums" id="lblCustomGoal">10 notas</span>
+            </div>
+            <input type="range" id="rngCustomGoal" min="1" max="100" value="10" />
+            <label class="check-row">
+              <input type="checkbox" id="chkGoalInf" />
+              Notas infinitas (∞)
+            </label>
+
+            <div class="control-label" style="margin-top:12px;">
+              <span>Vidas / Errores Permitidos</span>
+              <span class="control-val tabular-nums" id="lblCustomLives">3 vidas</span>
+            </div>
+            <input type="range" id="rngCustomLives" min="1" max="10" value="3" />
+            <label class="check-row">
+              <input type="checkbox" id="chkLivesInf" />
+              Vidas infinitas (∞)
+            </label>
+          </div>
+
+          <!-- Exact Fret Range -->
+          <div class="control-box">
+            <div class="control-label">
+              <span>Traste Mínimo</span>
+              <span class="control-val tabular-nums" id="lblMinFret">0 (Al aire)</span>
+            </div>
+            <input type="range" id="rngMinFret" min="0" max="21" value="0" />
+
+            <div class="control-label" style="margin-top:12px;">
+              <span>Traste Máximo</span>
+              <span class="control-val tabular-nums" id="lblMaxFret">12</span>
+            </div>
+            <input type="range" id="rngMaxFret" min="1" max="22" value="12" />
+          </div>
+
+          <!-- Active Strings -->
+          <div class="control-box">
+            <div class="control-label">
+              <span>Cuerdas Activas</span>
+              <button type="button" class="btn btn-xs" id="btnAllStrings">Todas</button>
+            </div>
+            <div class="string-toggles" id="customStringsWrap"></div>
+
+            <label class="check-row" style="margin-top:12px;">
+              <input type="checkbox" id="chkCustomReqString" checked />
+              Exigir cuerda específica por pregunta
+            </label>
+
+            <div class="control-label" style="margin-top:12px;">
+              <span>Penalización de tiempo por error</span>
+              <span class="control-val tabular-nums" id="lblPenaltySec">0s</span>
+            </div>
+            <div class="pill-group" id="penaltyGroup">
+              <button type="button" class="btn btn-xs penalty-btn" data-pen="0">0s</button>
+              <button type="button" class="btn btn-xs penalty-btn" data-pen="1">-1s</button>
+              <button type="button" class="btn btn-xs penalty-btn" data-pen="2">-2s</button>
+              <button type="button" class="btn btn-xs penalty-btn" data-pen="3">-3s</button>
+            </div>
+          </div>
+
+          <!-- Specific Notes & Visual Helpers -->
+          <div class="control-box" style="grid-column: 1 / -1;">
+            <div class="control-label">
+              <span>Notas Incluidas en el Ejercicio</span>
+              <div class="pill-group">
+                <button type="button" class="btn btn-xs note-preset-btn" data-preset="natural">Solo Naturales</button>
+                <button type="button" class="btn btn-xs note-preset-btn" data-preset="all_sharp">Todas (#)</button>
+                <button type="button" class="btn btn-xs note-preset-btn" data-preset="all_flat">Todas (b)</button>
+              </div>
+            </div>
+            <div class="note-toggles" id="customNotesWrap" style="margin-bottom:12px;"></div>
+
+            <div class="pill-group">
+              <label class="check-row">
+                <input type="checkbox" id="chkShowGuides" />
+                Mostrar guías de referencia (trastes 0, 5 y 12)
+              </label>
+              <label class="check-row" style="margin-left:12px;">
+                <input type="checkbox" id="chkAutoHint" />
+                Pista visual automática tras 5 segundos
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Profiles Manager -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📁 Mis Configuraciones Guardadas</div>
+          <span class="badge" id="savedCountBadge">0 guardadas</span>
+        </div>
+
+        <div class="save-bar">
+          <input type="text" id="txtProfileName" class="text-input" placeholder="Ej. Cuerdas 5 y 6 en 30s, Trastes 0-12..." />
+          <button type="button" id="btnSaveProfile" class="btn btn-primary">💾 Guardar Rutina Actual</button>
+        </div>
+
+        <div id="savedProfilesList" class="saved-list"></div>
+      </div>
+
+      <!-- Start Action -->
+      <div style="display:flex; justify-content:center; margin-top:10px;">
+        <button type="button" id="btnStartExercise" class="btn btn-primary btn-lg">
+          ▶ Iniciar Ejercicio en el Mástil
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PRACTICE ARENA ==================== -->
+    <section id="viewPractice" class="hidden">
+
+      <!-- Quick Action Bar -->
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap;">
+        <button type="button" id="btnPracticeExit" class="btn btn-soft">← Salir a Configuración</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnRestartExercise" class="btn">↻ Reiniciar</button>
+          <button type="button" id="btnFinishFree" class="btn btn-success hidden">✓ Finalizar y Ver Resumen</button>
+        </div>
+      </div>
+
+      <!-- HUD Stats -->
+      <div class="hud-bar">
+        <div class="hud-box">
+          <div class="hud-label">Progreso</div>
+          <div class="hud-value tabular-nums" id="hudProgress">0 / 10</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Tiempo</div>
+          <div class="hud-value tabular-nums" id="hudTimer">15.0s</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Vidas</div>
+          <div class="hud-value tabular-nums" id="hudLives">♥♥♥♥♥</div>
+        </div>
+        <div class="hud-box">
+          <div class="hud-label">Racha</div>
+          <div class="hud-value tabular-nums" id="hudStreak">0</div>
+        </div>
+      </div>
+
+      <!-- Timer Progress Bar -->
+      <div class="timer-track" id="timerTrack">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+
+      <!-- Target Prompt Banner -->
+      <div class="target-banner">
+        <div class="target-note-wrap">
+          <div class="target-note-circle" id="targetNoteDisplay">?</div>
+          <div>
+            <div class="target-instruction" id="targetInstruction">Prepárate...</div>
+            <div class="target-string-req" id="targetStringDisplay">Observa el mástil</div>
+          </div>
+        </div>
+
+        <div class="feedback-pill" id="feedbackPill">Listo para comenzar</div>
+      </div>
+
+      <!-- Acoustic Scaled Fretboard -->
+      <div class="fretboard-shell">
+        <!-- 3-Second Animated Countdown Overlay -->
+        <div id="countdownOverlay" class="countdown-overlay hidden">
+          <div class="countdown-ring-wrap">
+            <svg class="countdown-svg" width="124" height="124" viewBox="0 0 124 124">
+              <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="8"></circle>
+              <circle id="countdownCircle" cx="62" cy="62" r="54" fill="none" stroke="#3B82F6" stroke-width="8" stroke-linecap="round" stroke-dasharray="339.29" stroke-dashoffset="0"></circle>
+            </svg>
+            <div id="countdownNumber" class="countdown-number">3</div>
+          </div>
+          <div class="countdown-sub">Prepárate... el ejercicio inicia en breve</div>
+        </div>
+
+        <div class="fretboard-scroll" id="fretboardScroll">
+          <div class="fretboard-board" id="fretboardBoard"></div>
+          <div class="fret-numbers-row" id="fretNumbersRow"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SUMMARY ==================== -->
+    <section id="viewSummary" class="hidden">
+      <div class="card" style="max-width:680px; margin:20px auto; text-align:center;">
+        <div style="font-size:42px; margin-bottom:6px;" id="summaryEmoji">🏆</div>
+        <h2 style="margin:0; font-size:22px; font-weight:800;" id="summaryTitle">¡Ejercicio Completado!</h2>
+        <p style="margin:6px 0 0; color:var(--text-muted); font-size:14px;" id="summarySubtitle">Buen trabajo dominando el mástil.</p>
+
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <div class="summary-stat-val tabular-nums" id="sumHits">0</div>
+            <div class="summary-stat-lbl">Notas Encontradas</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-val tabular-nums" id="sumAccuracy">100%</div>
+            <div class="summary-stat-lbl">Precisión</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-val tabular-nums" id="sumTime">0.0s</div>
+            <div class="summary-stat-lbl">Tiempo Total</div>
+          </div>
+          <div class="summary-stat">
+            <div class="summary-stat-val tabular-nums" id="sumBestStreak">0</div>
+            <div class="summary-stat-lbl">Mejor Racha</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <button type="button" id="btnSummaryBack" class="btn">← Volver a Configuración</button>
+          <button type="button" id="btnSummaryRetry" class="btn btn-primary">↻ Repetir Ejercicio</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      const STORAGE_LAST_CFG = "fretmaster_last_config_v1";
+      const STORAGE_PROFILES = "fretmaster_saved_profiles_v1";
+
+      // Standard Guitar Tuning (String 1 = High E4 to String 6 = Low E2)
+      const STRINGS = [
+        { num: 1, name: "1ª (E)", openMidi: 64, gauge: 1.4 },
+        { num: 2, name: "2ª (B)", openMidi: 59, gauge: 1.8 },
+        { num: 3, name: "3ª (G)", openMidi: 55, gauge: 2.3 },
+        { num: 4, name: "4ª (D)", openMidi: 50, gauge: 2.9 },
+        { num: 5, name: "5ª (A)", openMidi: 45, gauge: 3.5 },
+        { num: 6, name: "6ª (E)", openMidi: 40, gauge: 4.2 }
+      ];
+
+      const NOTES_SHARP = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      const NOTES_FLAT  = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"];
+      const NATURAL_PCS = [0, 2, 4, 5, 7, 9, 11];
+      const SINGLE_INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
+      const DOUBLE_INLAYS = [12];
+
+      // Default Configuration State
+      const defaultConfig = {
+        mode: "easy",
+        noteType: "natural",
+        stdRange: "0-5",
+        stdRequireString: false,
+        custom: {
+          timerMode: "per_note", // per_note | total_goal | infinite
+          perNoteSec: 10,
+          totalSec: 30,
+          goal: 10,
+          goalInf: false,
+          lives: 3,
+          livesInf: false,
+          minFret: 0,
+          maxFret: 12,
+          activeStrings: [1, 2, 3, 4, 5, 6],
+          requireString: true,
+          penaltySec: 0,
+          noteDisplayStyle: "sharp", // sharp | flat
+          activePitchClasses: [0, 2, 4, 5, 7, 9, 11],
+          showGuides: false,
+          autoHint: false
+        }
+      };
+
+      let config = loadLastConfig();
+      let savedProfiles = loadSavedProfiles();
+      let muted = false;
+      let audioCtx = null;
+
+      // Active Runtime Session State
+      let session = {
+        active: false,
+        countingDown: false,
+        countdownTimer: null,
+        loopTimer: null,
+        hintTimer: null,
+        targetPc: null,
+        targetLabel: "",
+        targetString: null, // null means any active string
+        hits: 0,
+        attempts: 0,
+        streak: 0,
+        bestStreak: 0,
+        livesLeft: 5,
+        goalTarget: 10,
+        infiniteGoal: false,
+        timerMode: "per_note", // per_note | total_goal | infinite
+        timeLimitSec: 15,
+        timeRemainingSec: 15,
+        lastTickMs: 0,
+        sessionStartMs: 0,
+        minFret: 0,
+        maxFret: 5,
+        activeStrings: [1, 2, 3, 4, 5, 6],
+        activePitchClasses: [0, 2, 4, 5, 7, 9, 11],
+        noteDisplayStyle: "natural",
+        penaltySec: 0,
+        showGuides: false,
+        autoHint: false,
+        lockedCell: false
+      };
+
+      /* ==================== STORAGE HELPERS ==================== */
+      function loadLastConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_LAST_CFG);
+          if (!raw) return JSON.parse(JSON.stringify(defaultConfig));
+          const parsed = JSON.parse(raw);
+          return {
+            ...defaultConfig,
+            ...parsed,
+            custom: { ...defaultConfig.custom, ...(parsed.custom || {}) }
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultConfig));
+        }
+      }
+
+      function saveLastConfig() {
+        try {
+          localStorage.setItem(STORAGE_LAST_CFG, JSON.stringify(config));
+        } catch (e) {}
+      }
+
+      function loadSavedProfiles() {
+        try {
+          const raw = localStorage.getItem(STORAGE_PROFILES);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistSavedProfiles() {
+        try {
+          localStorage.setItem(STORAGE_PROFILES, JSON.stringify(savedProfiles));
+        } catch (e) {}
+      }
+
+      /* ==================== WEB AUDIO SYNTHESIS ==================== */
+      function ensureAudio() {
+        if (muted) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playGuitarNote(midi) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freq = 440 * Math.pow(2, (midi - 69) / 12);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+
+        osc1.type = "triangle";
+        osc2.type = "sawtooth";
+        osc1.frequency.setValueAtTime(freq, now);
+        osc2.frequency.setValueAtTime(freq, now);
+
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(freq * 5.5, now);
+        filter.frequency.exponentialRampToValueAtTime(freq * 1.4, now + 0.9);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.35);
+
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.value = 0.28;
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now);
+        osc1.stop(now + 1.4);
+        osc2.stop(now + 1.4);
+      }
+
+      function playUiTone(freq, duration = 0.11, type = "sine", vol = 0.14) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      /* ==================== UI SYNC & CONTROLS ==================== */
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.add("hidden"), 2500);
+      }
+
+      function syncSetupUI() {
+        // Mode cards
+        document.querySelectorAll("#modesGrid .mode-card").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.mode === config.mode);
+        });
+
+        // Show/hide Custom vs Standard
+        const isCustom = config.mode === "custom";
+        document.getElementById("customLabCard").classList.toggle("hidden", !isCustom);
+        document.getElementById("standardOptionsCard").classList.toggle("hidden", isCustom);
+
+        // Standard note types
+        document.querySelectorAll("#noteTypeGroup .pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.notetype === config.noteType);
+        });
+
+        // Standard ranges
+        document.querySelectorAll("#fretRangeGroup .pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.range === config.stdRange);
+        });
+
+        document.getElementById("chkRequireStringStd").checked = !!config.stdRequireString;
+
+        // Custom Lab Sync
+        const c = config.custom;
+        document.querySelectorAll("#customTimerModeGroup .pill").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.tmode === c.timerMode);
+        });
+
+        document.getElementById("perNoteTimeWrap").classList.toggle("hidden", c.timerMode !== "per_note");
+        document.getElementById("totalGoalTimeWrap").classList.toggle("hidden", c.timerMode !== "total_goal");
+
+        document.getElementById("rngPerNoteSec").value = c.perNoteSec;
+        document.getElementById("lblPerNoteSec").textContent = c.perNoteSec + "s";
+
+        document.getElementById("rngTotalSec").value = c.totalSec;
+        document.getElementById("lblTotalSec").textContent = formatSeconds(c.totalSec);
+
+        document.getElementById("rngCustomGoal").value = c.goal;
+        document.getElementById("rngCustomGoal").disabled = c.goalInf;
+        document.getElementById("chkGoalInf").checked = c.goalInf;
+        document.getElementById("lblCustomGoal").textContent = c.goalInf ? "Infinitas (∞)" : c.goal + (c.goal === 1 ? " nota" : " notas");
+
+        document.getElementById("rngCustomLives").value = c.lives;
+        document.getElementById("rngCustomLives").disabled = c.livesInf;
+        document.getElementById("chkLivesInf").checked = c.livesInf;
+        document.getElementById("lblCustomLives").textContent = c.livesInf ? "Infinitas (∞)" : c.lives + (c.lives === 1 ? " vida" : " vidas");
+
+        document.getElementById("rngMinFret").value = c.minFret;
+        document.getElementById("lblMinFret").textContent = c.minFret === 0 ? "0 (Al aire)" : "Traste " + c.minFret;
+
+        document.getElementById("rngMaxFret").value = c.maxFret;
+        document.getElementById("lblMaxFret").textContent = "Traste " + c.maxFret;
+
+        document.getElementById("chkCustomReqString").checked = c.requireString;
+        document.getElementById("lblPenaltySec").textContent = c.penaltySec === 0 ? "0s" : "-" + c.penaltySec + "s";
+        document.querySelectorAll(".penalty-btn").forEach(btn => {
+          btn.classList.toggle("active", Number(btn.dataset.pen) === c.penaltySec);
+        });
+
+        document.getElementById("chkShowGuides").checked = c.showGuides;
+        document.getElementById("chkAutoHint").checked = c.autoHint;
+
+        renderCustomStrings();
+        renderCustomNotes();
+        renderSavedProfiles();
+        saveLastConfig();
+      }
+
+      function formatSeconds(sec) {
+        if (sec < 60) return sec + "s";
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return s === 0 ? m + " min" : m + "m " + s + "s";
+      }
+
+      function renderCustomStrings() {
+        const wrap = document.getElementById("customStringsWrap");
+        wrap.innerHTML = "";
+        STRINGS.forEach(st => {
+          const active = config.custom.activeStrings.includes(st.num);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toggle-chip" + (active ? " active" : "");
+          btn.textContent = st.name;
+          btn.onclick = () => {
+            const arr = config.custom.activeStrings;
+            if (arr.includes(st.num)) {
+              if (arr.length === 1) {
+                showToast("Debe haber al menos 1 cuerda activa.");
+                return;
+              }
+              config.custom.activeStrings = arr.filter(x => x !== st.num);
+            } else {
+              config.custom.activeStrings = [...arr, st.num].sort((a, b) => a - b);
+            }
+            syncSetupUI();
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function renderCustomNotes() {
+        const wrap = document.getElementById("customNotesWrap");
+        wrap.innerHTML = "";
+        const labels = config.custom.noteDisplayStyle === "flat" ? NOTES_FLAT : NOTES_SHARP;
+        for (let pc = 0; pc < 12; pc++) {
+          const active = config.custom.activePitchClasses.includes(pc);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "toggle-chip" + (active ? " active" : "");
+          btn.textContent = labels[pc];
+          btn.onclick = () => {
+            const arr = config.custom.activePitchClasses;
+            if (arr.includes(pc)) {
+              if (arr.length === 1) {
+                showToast("Selecciona al menos 1 nota.");
+                return;
+              }
+              config.custom.activePitchClasses = arr.filter(x => x !== pc);
+            } else {
+              config.custom.activePitchClasses = [...arr, pc].sort((a, b) => a - b);
+            }
+            syncSetupUI();
+          };
+          wrap.appendChild(btn);
+        }
+      }
+
+      /* ==================== SAVED PROFILES ==================== */
+      function describeConfig(cfg) {
+        const modeNames = {
+          easy: "Fácil",
+          medium: "Medio",
+          hard: "Difícil",
+          progressive: "Progresivo",
+          free: "Libre ∞",
+          custom: "Personalizado"
+        };
+        if (cfg.mode !== "custom") {
+          return `${modeNames[cfg.mode]} · Trastes ${cfg.stdRange} · Notas: ${cfg.noteType}`;
+        }
+        const c = cfg.custom;
+        const timeTxt = c.timerMode === "infinite"
+          ? "Tiempo ∞"
+          : c.timerMode === "total_goal"
+            ? `${formatSeconds(c.totalSec)} total`
+            : `${c.perNoteSec}s/nota`;
+        const goalTxt = c.goalInf ? "∞ notas" : `${c.goal} notas`;
+        return `Personalizado · ${goalTxt} · ${timeTxt} · Trastes ${c.minFret}–${c.maxFret}`;
+      }
+
+      function renderSavedProfiles() {
+        const list = document.getElementById("savedProfilesList");
+        document.getElementById("savedCountBadge").textContent = savedProfiles.length + " guardadas";
+        list.innerHTML = "";
+
+        if (savedProfiles.length === 0) {
+          list.innerHTML = `<div style="font-size:13px; color:var(--text-light); padding:6px 2px;">Aún no tienes rutinas guardadas. Configura tus parámetros y pulsa "Guardar Rutina Actual".</div>`;
+          return;
+        }
+
+        savedProfiles.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "saved-item";
+          card.innerHTML = `
+            <div>
+              <div class="saved-item-title">${escapeHtml(item.name)}</div>
+              <div class="saved-item-meta">${escapeHtml(describeConfig(item.config))}</div>
+            </div>
+            <div class="saved-item-actions">
+              <button type="button" class="btn btn-primary btn-xs btn-load">Cargar</button>
+              <button type="button" class="btn btn-xs btn-update">Actualizar</button>
+              <button type="button" class="btn btn-danger btn-xs btn-del">Eliminar</button>
+            </div>
+          `;
+
+          card.querySelector(".btn-load").onclick = () => {
+            config = JSON.parse(JSON.stringify(item.config));
+            syncSetupUI();
+            showToast(`Rutina "${item.name}" cargada`);
+          };
+
+          card.querySelector(".btn-update").onclick = () => {
+            item.config = JSON.parse(JSON.stringify(config));
+            persistSavedProfiles();
+            renderSavedProfiles();
+            showToast(`Rutina "${item.name}" actualizada`);
+          };
+
+          card.querySelector(".btn-del").onclick = () => {
+            savedProfiles = savedProfiles.filter(p => p.id !== item.id);
+            persistSavedProfiles();
+            renderSavedProfiles();
+            showToast("Rutina eliminada");
+          };
+
+          list.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        }[m]));
+      }
+
+      /* ==================== ACOUSTIC FRETBOARD RENDERING ==================== */
+      function computeFretWidths(numFrets = 22) {
+        const raw = [];
+        for (let n = 1; n <= numFrets; n++) {
+          // Real acoustic fret spacing ratio 2^(-(n-1)/12) with comfortable touch floor
+          const w = Math.max(36, 92 * Math.pow(2, -(n - 1) / 12));
+          raw.push(w);
+        }
+        return raw;
+      }
+
+      function buildFretboard() {
+        const board = document.getElementById("fretboardBoard");
+        const numRow = document.getElementById("fretNumbersRow");
+        board.innerHTML = "";
+        numRow.innerHTML = "";
+
+        const fretWidths = computeFretWidths(22);
+
+        // Open Strings Column (Fret 0)
+        const openCol = document.createElement("div");
+        openCol.className = "open-col";
+
+        const openNum = document.createElement("div");
+        openNum.className = "fret-num-open";
+        openNum.textContent = "0";
+        numRow.appendChild(openNum);
+
+        STRINGS.forEach(st => {
+          const cell = createFretCell(st, 0);
+          const badge = document.createElement("div");
+          badge.className = "open-badge";
+          badge.textContent = NOTES_SHARP[st.openMidi % 12];
+          cell.appendChild(badge);
+          openCol.appendChild(cell);
+        });
+
+        board.appendChild(openCol);
+
+        // Frets 1..22
+        const fretsContainer = document.createElement("div");
+        fretsContainer.className = "frets-container";
+
+        for (let f = 1; f <= 22; f++) {
+          const w = fretWidths[f - 1];
+          const col = document.createElement("div");
+          col.className = "fret-col";
+          col.dataset.fret = f;
+          col.style.width = w + "px";
+          col.style.minWidth = w + "px";
+
+          if (f < session.minFret || f > session.maxFret) {
+            col.classList.add("out-of-range");
+          }
+
+          // Inlays
+          if (SINGLE_INLAYS.includes(f)) {
+            const dot = document.createElement("div");
+            dot.className = "inlay-dot inlay-single";
+            col.appendChild(dot);
+          } else if (DOUBLE_INLAYS.includes(f)) {
+            const d1 = document.createElement("div");
+            d1.className = "inlay-dot inlay-double-top";
+            const d2 = document.createElement("div");
+            d2.className = "inlay-dot inlay-double-bottom";
+            col.appendChild(d1);
+            col.appendChild(d2);
+          }
+
+          STRINGS.forEach(st => {
+            col.appendChild(createFretCell(st, f));
+          });
+
+          fretsContainer.appendChild(col);
+
+          const numCell = document.createElement("div");
+          numCell.className = "fret-num-cell" + (SINGLE_INLAYS.includes(f) || DOUBLE_INLAYS.includes(f) ? " highlight" : "");
+          numCell.style.width = w + "px";
+          numCell.style.minWidth = w + "px";
+          numCell.textContent = f;
+          numRow.appendChild(numCell);
+        }
+
+        board.appendChild(fretsContainer);
+      }
+
+      function createFretCell(st, fret) {
+        const cell = document.createElement("div");
+        cell.className = "fret-cell";
+        cell.dataset.string = st.num;
+        cell.dataset.fret = fret;
+
+        const midi = st.openMidi + fret;
+        const pc = midi % 12;
+        cell.dataset.midi = midi;
+        cell.dataset.pc = pc;
+
+        if (!session.activeStrings.includes(st.num)) {
+          cell.classList.add("disabled-string");
+        }
+
+        const line = document.createElement("div");
+        line.className = "string-line";
+        line.style.height = st.gauge + "px";
+        cell.appendChild(line);
+
+        // Reference guides if enabled
+        if (session.showGuides && (fret === 5 || fret === 12) && session.activeStrings.includes(st.num)) {
+          const g = document.createElement("div");
+          g.className = "note-dot guide";
+          g.textContent = formatNoteName(pc);
+          cell.appendChild(g);
+        }
+
+        cell.addEventListener("click", () => handleFretClick(cell, st, fret, midi, pc));
+        return cell;
+      }
+
+      function formatNoteName(pc) {
+        if (session.noteDisplayStyle === "flat") return NOTES_FLAT[pc];
+        if (session.noteDisplayStyle === "mixed") {
+          return Math.random() < 0.5 ? NOTES_SHARP[pc] : NOTES_FLAT[pc];
+        }
+        return NOTES_SHARP[pc];
+      }
+
+      /* ==================== GAMEPLAY ENGINE ==================== */
+      function stopAllTimers() {
+        clearInterval(session.countdownTimer);
+        clearInterval(session.loopTimer);
+        clearTimeout(session.hintTimer);
+        session.countdownTimer = null;
+        session.loopTimer = null;
+        session.hintTimer = null;
+      }
+
+      function switchView(viewName) {
+        document.getElementById("viewSetup").classList.toggle("hidden", viewName !== "setup");
+        document.getElementById("viewPractice").classList.toggle("hidden", viewName !== "practice");
+        document.getElementById("viewSummary").classList.toggle("hidden", viewName !== "summary");
+        document.getElementById("btnTopExit").classList.toggle("hidden", viewName !== "practice");
+      }
+
+      function exitToSetup() {
+        stopAllTimers();
+        session.active = false;
+        session.countingDown = false;
+        switchView("setup");
+      }
+
+      function prepareSessionParams() {
+        const m = config.mode;
+        session.hits = 0;
+        session.attempts = 0;
+        session.streak = 0;
+        session.bestStreak = 0;
+        session.lockedCell = false;
+
+        if (m === "custom") {
+          const c = config.custom;
+          session.timerMode = c.timerMode;
+          session.timeLimitSec = c.timerMode === "total_goal" ? c.totalSec : c.perNoteSec;
+          session.timeRemainingSec = session.timeLimitSec;
+          session.goalTarget = c.goal;
+          session.infiniteGoal = c.goalInf;
+          session.livesLeft = c.livesInf ? Infinity : c.lives;
+          session.minFret = Math.min(c.minFret, c.maxFret);
+          session.maxFret = Math.max(c.minFret, c.maxFret);
+          session.activeStrings = [...c.activeStrings];
+          session.requireString = c.requireString;
+          session.penaltySec = c.penaltySec;
+          session.noteDisplayStyle = c.noteDisplayStyle;
+          session.activePitchClasses = [...c.activePitchClasses];
+          session.showGuides = c.showGuides;
+          session.autoHint = c.autoHint;
+        } else {
+          const [rMin, rMax] = config.stdRange.split("-").map(Number);
+          session.activeStrings = [1, 2, 3, 4, 5, 6];
+          session.requireString = config.stdRequireString;
+          session.noteDisplayStyle = config.noteType;
+          session.activePitchClasses = config.noteType === "natural"
+            ? [...NATURAL_PCS]
+            : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+          session.showGuides = false;
+          session.autoHint = false;
+          session.penaltySec = 0;
+
+          if (m === "easy") {
+            session.timerMode = "per_note";
+            session.timeLimitSec = 15;
+            session.goalTarget = 10;
+            session.infiniteGoal = false;
+            session.livesLeft = 5;
+            session.minFret = rMin;
+            session.maxFret = rMax;
+            session.autoHint = true;
+          } else if (m === "medium") {
+            session.timerMode = "per_note";
+            session.timeLimitSec = 8;
+            session.goalTarget = 15;
+            session.infiniteGoal = false;
+            session.livesLeft = 4;
+            session.minFret = rMin;
+            session.maxFret = rMax;
+          } else if (m === "hard") {
+            session.timerMode = "per_note";
+            session.timeLimitSec = 4;
+            session.goalTarget = 20;
+            session.infiniteGoal = false;
+            session.livesLeft = 3;
+            session.minFret = rMin;
+            session.maxFret = rMax;
+            session.penaltySec = 1;
+          } else if (m === "progressive") {
+            session.timerMode = "per_note";
+            session.timeLimitSec = 6.5;
+            session.goalTarget = 25;
+            session.infiniteGoal = false;
+            session.livesLeft = 3;
+            session.minFret = 0;
+            session.maxFret = 5;
+            session.penaltySec = 0.8;
+          } else if (m === "free") {
+            session.timerMode = "infinite";
+            session.timeLimitSec = 0;
+            session.goalTarget = 0;
+            session.infiniteGoal = true;
+            session.livesLeft = Infinity;
+            session.minFret = rMin;
+            session.maxFret = rMax;
+          }
+        }
+
+        session.timeRemainingSec = session.timeLimitSec;
+      }
+
+      function startExercise() {
+        ensureAudio();
+        stopAllTimers();
+        prepareSessionParams();
+        switchView("practice");
+
+        document.getElementById("btnFinishFree").classList.toggle("hidden", !session.infiniteGoal && session.timerMode !== "infinite");
+        document.getElementById("timerTrack").classList.toggle("hidden", session.timerMode === "infinite");
+        document.getElementById("targetNoteDisplay").textContent = "?";
+        document.getElementById("targetInstruction").textContent = "Prepárate...";
+        document.getElementById("targetStringDisplay").textContent = "Observa el mástil";
+        setFeedback("Cuenta regresiva...", "");
+
+        buildFretboard();
+        updateHud();
+        runCountdown();
+      }
+
+      function runCountdown() {
+        session.active = false;
+        session.countingDown = true;
+
+        const overlay = document.getElementById("countdownOverlay");
+        const numEl = document.getElementById("countdownNumber");
+        const circleEl = document.getElementById("countdownCircle");
+        const circumference = 339.29;
+
+        overlay.classList.remove("hidden");
+        let step = 3;
+        numEl.textContent = "3";
+        circleEl.style.strokeDashoffset = "0";
+        playUiTone(523.25, 0.12);
+
+        session.countdownTimer = setInterval(() => {
+          step--;
+          if (step > 0) {
+            numEl.textContent = String(step);
+            numEl.style.animation = "none";
+            void numEl.offsetWidth;
+            numEl.style.animation = "popCount 0.45s ease";
+            circleEl.style.strokeDashoffset = String(circumference * ((3 - step) / 3));
+            playUiTone(523.25, 0.12);
+          } else if (step === 0) {
+            numEl.textContent = "¡YA!";
+            numEl.style.animation = "none";
+            void numEl.offsetWidth;
+            numEl.style.animation = "popCount 0.45s ease";
+            circleEl.style.strokeDashoffset = String(circumference);
+            playUiTone(783.99, 0.18);
+          } else {
+            clearInterval(session.countdownTimer);
+            session.countdownTimer = null;
+            overlay.classList.add("hidden");
+            session.countingDown = false;
+            beginLiveSession();
+          }
+        }, 780);
+      }
+
+      function beginLiveSession() {
+        session.active = true;
+        session.sessionStartMs = performance.now();
+        session.lastTickMs = performance.now();
+
+        pickNextTarget();
+
+        if (session.timerMode !== "infinite") {
+          session.loopTimer = setInterval(tickTimer, 60);
+        }
+      }
+
+      function pickNextTarget() {
+        clearTransientMarkers();
+        clearTimeout(session.hintTimer);
+        session.lockedCell = false;
+
+        // Progressive mode difficulty scaling
+        if (config.mode === "progressive") {
+          session.timeLimitSec = Math.max(2.2, 6.5 - session.hits * 0.2);
+          const newMax = session.hits >= 14 ? 15 : session.hits >= 7 ? 12 : 5;
+          if (newMax !== session.maxFret) {
+            session.maxFret = newMax;
+            buildFretboard();
+          }
+        }
+
+        if (session.timerMode === "per_note") {
+          session.timeRemainingSec = session.timeLimitSec;
+        }
+
+        const pcs = session.activePitchClasses;
+        const nextPc = pcs[Math.floor(Math.random() * pcs.length)];
+        session.targetPc = nextPc;
+        session.targetLabel = formatNoteName(nextPc);
+
+        if (session.requireString) {
+          const stNum = session.activeStrings[Math.floor(Math.random() * session.activeStrings.length)];
+          session.targetString = STRINGS.find(s => s.num === stNum);
+        } else {
+          session.targetString = null;
+        }
+
+        document.getElementById("targetNoteDisplay").textContent = session.targetLabel;
+        document.getElementById("targetInstruction").textContent = "Encuentra la nota:";
+        document.getElementById("targetStringDisplay").textContent = session.targetString
+          ? `Cuerda ${session.targetString.name} (Trastes ${session.minFret}–${session.maxFret})`
+          : `En cualquier cuerda activa (Trastes ${session.minFret}–${session.maxFret})`;
+
+        if (session.autoHint) {
+          session.hintTimer = setTimeout(showVisualHint, 5000);
+        }
+
+        updateHud();
+      }
+
+      function showVisualHint() {
+        if (!session.active) return;
+        const cells = document.querySelectorAll(".fret-cell");
+        for (const cell of cells) {
+          const f = Number(cell.dataset.fret);
+          const s = Number(cell.dataset.string);
+          const pc = Number(cell.dataset.pc);
+          if (
+            pc === session.targetPc &&
+            f >= session.minFret &&
+            f <= session.maxFret &&
+            session.activeStrings.includes(s) &&
+            (!session.targetString || session.targetString.num === s)
+          ) {
+            const dot = document.createElement("div");
+            dot.className = "note-dot hint transient-dot";
+            dot.textContent = session.targetLabel;
+            cell.appendChild(dot);
+            break;
+          }
+        }
+      }
+
+      function clearTransientMarkers() {
+        document.querySelectorAll(".transient-dot").forEach(el => el.remove());
+      }
+
+      function tickTimer() {
+        if (!session.active) return;
+        const now = performance.now();
+        const dt = (now - session.lastTickMs) / 1000;
+        session.lastTickMs = now;
+
+        session.timeRemainingSec = Math.max(0, session.timeRemainingSec - dt);
+        updateHud();
+
+        if (session.timeRemainingSec <= 0) {
+          if (session.timerMode === "total_goal") {
+            finishSession(false, "Se agotó el tiempo total del reto.");
+          } else {
+            handleTimeout();
+          }
+        }
+      }
+
+      function handleTimeout() {
+        playUiTone(220, 0.22, "sawtooth", 0.14);
+        session.attempts++;
+        session.streak = 0;
+
+        if (session.livesLeft !== Infinity) {
+          session.livesLeft--;
+        }
+
+        setFeedback(`¡Tiempo agotado! Era ${session.targetLabel}`, "err");
+        updateHud();
+
+        if (session.livesLeft <= 0) {
+          finishSession(false, "Te quedaste sin vidas.");
+        } else {
+          pickNextTarget();
+        }
+      }
+
+      function handleFretClick(cell, st, fret, midi, pc) {
+        // Vibrate string & play sound always
+        const line = cell.querySelector(".string-line");
+        if (line) {
+          line.classList.remove("vibrate");
+          void line.offsetWidth;
+          line.classList.add("vibrate");
+        }
+        playGuitarNote(midi);
+
+        if (!session.active || session.countingDown || session.lockedCell) return;
+
+        // Ignore out of range or disabled strings
+        if (!session.activeStrings.includes(st.num) || fret < session.minFret || fret > session.maxFret) {
+          showToast(`Fuera de zona (Trastes ${session.minFret}–${session.maxFret})`);
+          return;
+        }
+
+        session.attempts++;
+        const stringMatches = !session.targetString || session.targetString.num === st.num;
+        const noteMatches = pc === session.targetPc;
+
+        if (stringMatches && noteMatches) {
+          session.lockedCell = true;
+          session.hits++;
+          session.streak++;
+          session.bestStreak = Math.max(session.bestStreak, session.streak);
+
+          const dot = document.createElement("div");
+          dot.className = "note-dot correct transient-dot";
+          dot.textContent = session.targetLabel;
+          cell.appendChild(dot);
+
+          setFeedback(`¡Correcto! ${session.targetLabel} en cuerda ${st.num}, traste ${fret}`, "ok");
+          updateHud();
+
+          if (!session.infiniteGoal && session.hits >= session.goalTarget) {
+            setTimeout(() => finishSession(true, "¡Completaste todas las notas objetivo!"), 380);
+            return;
+          }
+
+          setTimeout(pickNextTarget, 340);
+        } else {
+          session.streak = 0;
+          if (session.livesLeft !== Infinity) {
+            session.livesLeft--;
+          }
+          if (session.penaltySec > 0 && session.timerMode !== "infinite") {
+            session.timeRemainingSec = Math.max(0.2, session.timeRemainingSec - session.penaltySec);
+          }
+
+          const clickedName = NOTES_SHARP[pc];
+          const dot = document.createElement("div");
+          dot.className = "note-dot wrong transient-dot";
+          dot.textContent = clickedName;
+          cell.appendChild(dot);
+          setTimeout(() => dot.remove(), 650);
+
+          const reason = !stringMatches
+            ? `Cuerda equivocada (pulsaste ${st.name})`
+            : `Incorrecto: pulsaste ${clickedName}`;
+          setFeedback(reason, "err");
+          updateHud();
+
+          if (session.livesLeft <= 0) {
+            finishSession(false, "Se terminaron tus vidas.");
+          }
+        }
+      }
+
+      function updateHud() {
+        document.getElementById("hudProgress").textContent = session.infiniteGoal
+          ? `${session.hits} ∞`
+          : `${session.hits} / ${session.goalTarget}`;
+
+        const timerEl = document.getElementById("hudTimer");
+        const fillEl = document.getElementById("timerFill");
+
+        if (session.timerMode === "infinite") {
+          timerEl.textContent = "∞";
+        } else {
+          timerEl.textContent = session.timeRemainingSec.toFixed(1) + "s";
+          const pct = Math.max(0, Math.min(100, (session.timeRemainingSec / session.timeLimitSec) * 100));
+          fillEl.style.width = pct + "%";
+          fillEl.style.backgroundColor = pct < 25 ? "#DC2626" : pct < 50 ? "#D97706" : "#2563EB";
+        }
+
+        const livesEl = document.getElementById("hudLives");
+        if (session.livesLeft === Infinity) {
+          livesEl.textContent = "∞";
+        } else {
+          livesEl.textContent = session.livesLeft > 0 ? "♥".repeat(Math.min(10, session.livesLeft)) : "0";
+        }
+
+        document.getElementById("hudStreak").textContent = String(session.streak);
+      }
+
+      function setFeedback(text, state) {
+        const pill = document.getElementById("feedbackPill");
+        pill.textContent = text;
+        pill.className = "feedback-pill" + (state ? " " + state : "");
+      }
+
+      function finishSession(won, reasonText) {
+        stopAllTimers();
+        session.active = false;
+        session.countingDown = false;
+
+        const elapsedSec = session.sessionStartMs > 0
+          ? ((performance.now() - session.sessionStartMs) / 1000).toFixed(1)
+          : "0.0";
+        const accuracy = session.attempts > 0
+          ? Math.round((session.hits / session.attempts) * 100)
+          : 100;
+
+        document.getElementById("summaryEmoji").textContent = won ? "🏆" : "🎸";
+        document.getElementById("summaryTitle").textContent = won ? "¡Reto Superado!" : "Sesión Finalizada";
+        document.getElementById("summarySubtitle").textContent = reasonText;
+        document.getElementById("sumHits").textContent = String(session.hits);
+        document.getElementById("sumAccuracy").textContent = accuracy + "%";
+        document.getElementById("sumTime").textContent = elapsedSec + "s";
+        document.getElementById("sumBestStreak").textContent = String(session.bestStreak);
+
+        if (won) playUiTone(659.25, 0.25);
+        switchView("summary");
+      }
+
+      /* ==================== EVENT BINDINGS ==================== */
+      function bindEvents() {
+        // Mode cards
+        document.querySelectorAll("#modesGrid .mode-card").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.mode = btn.dataset.mode;
+            syncSetupUI();
+          });
+        });
+
+        // Standard note types
+        document.querySelectorAll("#noteTypeGroup .pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.noteType = btn.dataset.notetype;
+            syncSetupUI();
+          });
+        });
+
+        // Standard ranges
+        document.querySelectorAll("#fretRangeGroup .pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.stdRange = btn.dataset.range;
+            syncSetupUI();
+          });
+        });
+
+        document.getElementById("chkRequireStringStd").addEventListener("change", e => {
+          config.stdRequireString = e.target.checked;
+          syncSetupUI();
+        });
+
+        // Custom timer mode
+        document.querySelectorAll("#customTimerModeGroup .pill").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.custom.timerMode = btn.dataset.tmode;
+            syncSetupUI();
+          });
+        });
+
+        document.getElementById("rngPerNoteSec").addEventListener("input", e => {
+          config.custom.perNoteSec = Number(e.target.value);
+          syncSetupUI();
+        });
+
+        document.getElementById("rngTotalSec").addEventListener("input", e => {
+          config.custom.totalSec = Number(e.target.value);
+          syncSetupUI();
+        });
+
+        document.querySelectorAll(".quick-total-sec").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.custom.totalSec = Number(btn.dataset.sec);
+            syncSetupUI();
+          });
+        });
+
+        document.getElementById("rngCustomGoal").addEventListener("input", e => {
+          config.custom.goal = Number(e.target.value);
+          syncSetupUI();
+        });
+
+        document.getElementById("chkGoalInf").addEventListener("change", e => {
+          config.custom.goalInf = e.target.checked;
+          syncSetupUI();
+        });
+
+        document.getElementById("rngCustomLives").addEventListener("input", e => {
+          config.custom.lives = Number(e.target.value);
+          syncSetupUI();
+        });
+
+        document.getElementById("chkLivesInf").addEventListener("change", e => {
+          config.custom.livesInf = e.target.checked;
+          syncSetupUI();
+        });
+
+        document.getElementById("rngMinFret").addEventListener("input", e => {
+          const val = Number(e.target.value);
+          config.custom.minFret = val;
+          if (config.custom.maxFret < val) config.custom.maxFret = val;
+          syncSetupUI();
+        });
+
+        document.getElementById("rngMaxFret").addEventListener("input", e => {
+          const val = Number(e.target.value);
+          config.custom.maxFret = val;
+          if (config.custom.minFret > val) config.custom.minFret = val;
+          syncSetupUI();
+        });
+
+        document.getElementById("btnAllStrings").addEventListener("click", () => {
+          config.custom.activeStrings = [1, 2, 3, 4, 5, 6];
+          syncSetupUI();
+        });
+
+        document.getElementById("chkCustomReqString").addEventListener("change", e => {
+          config.custom.requireString = e.target.checked;
+          syncSetupUI();
+        });
+
+        document.querySelectorAll(".penalty-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            config.custom.penaltySec = Number(btn.dataset.pen);
+            syncSetupUI();
+          });
+        });
+
+        document.querySelectorAll(".note-preset-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const p = btn.dataset.preset;
+            if (p === "natural") {
+              config.custom.noteDisplayStyle = "sharp";
+              config.custom.activePitchClasses = [...NATURAL_PCS];
+            } else if (p === "all_sharp") {
+              config.custom.noteDisplayStyle = "sharp";
+              config.custom.activePitchClasses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+            } else if (p === "all_flat") {
+              config.custom.noteDisplayStyle = "flat";
+              config.custom.activePitchClasses = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+            }
+            syncSetupUI();
+          });
+        });
+
+        document.getElementById("chkShowGuides").addEventListener("change", e => {
+          config.custom.showGuides = e.target.checked;
+          syncSetupUI();
+        });
+
+        document.getElementById("chkAutoHint").addEventListener("change", e => {
+          config.custom.autoHint = e.target.checked;
+          syncSetupUI();
+        });
+
+        // Save Profile
+        document.getElementById("btnSaveProfile").addEventListener("click", () => {
+          const inp = document.getElementById("txtProfileName");
+          const name = inp.value.trim() || `Rutina #${savedProfiles.length + 1}`;
+          savedProfiles.unshift({
+            id: Date.now(),
+            name,
+            config: JSON.parse(JSON.stringify(config))
+          });
+          persistSavedProfiles();
+          inp.value = "";
+          renderSavedProfiles();
+          showToast(`Rutina "${name}" guardada`);
+        });
+
+        document.getElementById("btnQuickSaveTop").addEventListener("click", () => {
+          document.getElementById("txtProfileName").focus();
+          showToast("Escribe un nombre abajo y pulsa Guardar Rutina");
+        });
+
+        // Navigation & Gameplay Buttons
+        document.getElementById("btnStartExercise").addEventListener("click", startExercise);
+        document.getElementById("btnTopExit").addEventListener("click", exitToSetup);
+        document.getElementById("btnPracticeExit").addEventListener("click", exitToSetup);
+        document.getElementById("btnRestartExercise").addEventListener("click", startExercise);
+        document.getElementById("btnFinishFree").addEventListener("click", () => {
+          finishSession(true, "Práctica libre finalizada.");
+        });
+
+        document.getElementById("btnSummaryBack").addEventListener("click", exitToSetup);
+        document.getElementById("btnSummaryRetry").addEventListener("click", startExercise);
+
+        // Mute button
+        document.getElementById("btnMute").addEventListener("click", () => {
+          muted = !muted;
+          document.getElementById("btnMute").textContent = muted ? "🔇 Sonido: OFF" : "🔊 Sonido: ON";
+        });
+
+        // Download standalone HTML
+        document.getElementById("btnDownloadHtml").addEventListener("click", () => {
+          const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "FretMaster.html";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast("Descargando FretMaster.html...");
+        });
+      }
+
+      // Boot
+      bindEvents();
+      syncSetupUI();
+    })();
+  </script>
+</body>
+</html>
